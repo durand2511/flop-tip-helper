@@ -1,5 +1,9 @@
 # Beginnen met een Flop-node (testnet) — Nederlandse handleiding
 
+> **Door AI gemaakt.** Geschreven door een AI-assistent (Claude) op basis van wat ons hobbyteam zelf heeft gedaan en gemeten. Er kunnen fouten in staan.
+
+Meer achtergrond: [UITLEG-NL.md](UITLEG-NL.md).
+
 Onofficiële handleiding van een particulier hobbyteam (Koninklijke Ketenmacht NL). Geen band met Flop Labs of met een overheid. De officiële documentatie op docs.flop.network gaat altijd voor. Laatst nagelopen: 24 december 2026, node-versie v0.1.790.
 
 Test-FLOP heeft geen geldwaarde. Een server kost wel echt geld.
