@@ -1,0 +1,85 @@
+# flop-tip-helper
+
+A tiny tool to rescue one of your **own** miner's startup transactions when the
+Flop testnet mempool is full.
+
+When the chain is congested, the miner worker signs its calibration / capacity /
+offer calls with **tip 0**. Those calls can sit in the pool forever without being
+included, which stalls the whole "start offering capacity" sequence. This tool
+re-signs the *same* call from your miner key with a tip, an explicit nonce, and a
+short mortal era, so an attempt either lands quickly or expires quickly — it never
+squats your account nonce.
+
+It does the signing locally with your own polkadot-js keystore JSON and password.
+It sends the signed extrinsic only to the RPC endpoints you give it. It reads
+nothing else and talks to nothing else.
+
+## Requirements
+
+- Node.js 20+ (ESM)
+- `npm i @polkadot/api @polkadot/util-crypto`
+- Your miner keystore exported as polkadot-js JSON, plus its password in a file.
+
+## Usage
+
+```
+node tip-helper.mjs \
+  --call 0x<callhex> \
+  --tip 1 \
+  --nonce <your-account-nonce> \
+  --era 64 \
+  --rpc wss://your-node,wss://public-fallback \
+  --keystore ./keystore.json \
+  --pass-file ./keystore.pass
+```
+
+- `--call` — the SCALE-encoded call hex of the stuck fee-0 call. Get it from the
+  worker's signer-fence file (the fence records exactly the call the worker tried
+  to send). Use whichever tooling you already have to pull the call out of the
+  newest fence; verify the call's signed birth block is *after* the measurement it
+  depends on.
+- `--tip` — tip in FLOP. Start at `1`; the per-tx and per-day tip limits are yours
+  to decide.
+- `--nonce` — your account nonce for this attempt. **Pass it explicitly.** While
+  you have pending transactions, the node-reported nonce is unreliable.
+- `--era` — mortality in blocks. Keep it **short** (default 64). See pitfall 3.
+- `--rpc` — comma-separated WebSocket endpoints, your own node first.
+
+The tool prints the resolved call name, nonce, tip and era, then reports whether
+the attempt landed in a block (with any dispatch error and events) or timed out.
+
+## The three pitfalls this tool exists for
+
+**1. Downtime → re-measure before accepting.**
+If the worker saw downtime, it demands a *recovery renewal* before any cap can be
+accepted. After the renewal lands on-chain, the old hardware measurement is no
+longer valid: you need a **fresh measurement that starts after the renewal block**.
+Pushing an accept/renew call that references a pre-renewal measurement just fails.
+Re-run your full measurement/restart step first, then push the call the worker
+emits afterwards.
+
+**2. A fence with outcome `finalized_success` / `finalized_failure` blocks work.**
+The worker fences its signer around a prepared attempt. A fence that resolved to a
+finalized outcome stays and blocks "prepared work" until you reconcile it. Use your
+worker's signer-fence reconcile endpoint (GET the current fence, then POST
+`{"mode":"reconcile","expectedFenceSha256":"<sha from GET>"}`) — do **not** delete
+fence files by hand.
+
+**3. Tip 0 — and the opposite trap for calibration calls.**
+Ordinary congested calls just need a tip to get in; that is the normal case. But
+credential-bound calibration calls (`acceptGpuProbeCap` / `renewGpuProbeCap`)
+already get **maximum priority** while their credential is valid, so a tip does
+**not** raise their priority — and nothing can replace a max-priority tx on the
+same nonce. If you give such a call a *long* era and it turns out to be the wrong
+call or fails pre-dispatch, it will sit at max priority and **squat your nonce**
+for the whole era, blocking the worker. Always use a **short** era for these so a
+bad attempt expires in a minute or two and the worker can retry. (For plain
+tip-sensitive calls, era length matters less; a tip is what helps there.)
+
+## Safety
+
+- This only ever re-sends *your own* already-intended calls, with a tip.
+- Keys and passwords stay in the files you point at; nothing is printed or sent.
+- No endpoint is contacted except the `--rpc` list you pass.
+
+MIT licensed — see LICENSE.
