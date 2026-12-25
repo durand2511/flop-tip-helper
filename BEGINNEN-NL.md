@@ -58,8 +58,9 @@ Je ziet `best` (het nieuwste blok dat je hebt) en `finalized` (definitief afgero
 
 ## Wat wij onderweg geleerd hebben
 
-- **Inlopen duurt lang.** Bij ons haalde een gewone node na ongeveer tien uur 60 tot 67 procent, en het tempo zakt naarmate de blokken voller worden. Reken op meer dan een dag.
-- **`--sync fast` is geen oplossing.** Daarmee stond de node in ongeveer twee uur bij, maar het afronden bleef op blok 899 staan. Zo'n node is niet bruikbaar. Zie de melding bij Flop: flop-labs/network#3507.
+- **Inlopen duurt lang.** Bij ons haalde een gewone node na ongeveer tien uur 60 tot 67 procent, en het tempo zakt naarmate de blokken voller worden. Reken vanaf genesis op meer dan een dag.
+- **Sneller: de officiële snapshot van Flop.** Flop biedt zelf een ingekorte (pruned) momentopname van de database aan, zodat je niet vanaf blok 0 hoeft te synchroniseren. Zie flop-labs/network#4038. Bij ons bracht het terugzetten daarvan de node in één keer tot vlak bij de keten; de laatste blokken syncen daarna normaal mee. Controleer wel zelf de SHA-256 van elk deel, de genesis-hash en de pruning tegen wat op die pagina staat. Zet de node eerst stil, vervang **alléén** de database-map, en laat de `network`-map (je node-sleutel en daarmee je Peer ID) ongemoeid. Zet de oude database-map opzij in plaats van hem weg te gooien, tot de node met de snapshot aantoonbaar vordert en finaliseert.
+- **`--sync fast` is geen oplossing.** Daarmee stond de node in ongeveer twee uur bij, maar het afronden bleef op blok 899 staan. Zo'n node is niet bruikbaar. Gebruik liever de officiële snapshot hierboven. Zie ook de melding bij Flop: flop-labs/network#3507.
 - **`--sync warp` werkt niet** op deze versie; de node stopt met "no warp sync provider configured".
 - **Een naam wijzigen** kan zonder opnieuw te beginnen: verwijder de container en start hem opnieuw met hetzelfde volume (`flop-testnet-data`). De voortgang blijft bewaard.
 - **Zet geen sleutels op een node.** Een gewone node heeft ze niet nodig.
