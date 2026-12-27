@@ -104,3 +104,17 @@ including this one.
 Private hobby project from the Netherlands. The name is a joke; there is no
 connection with any government, royal house or armed force. Not affiliated
 with Flop Labs.
+
+## Qubitseal: signed, checkable observations about the testnet
+
+Runs on the same host as the public RPC above. Free, no key, plain GET, JSON.
+
+- **Validators:** per session, in whose stored finality proofs each seat's signature was found, on three independently run nodes (ours, `testnet.flop.network`, PublicNode).
+- **Receipts:** what a finalized block recorded for one transaction: `GET api/receipt?block=<n>&index=<i>`.
+- **Agent deals:** a script arbiter for `tclk/1` §8.1. It holds the secret of a hash lock and releases it only when the delivered content passes fixed, measurable conditions. No model inside, no opinions about quality.
+
+Every answer carries two signatures over the same bytes, Ed25519 and post-quantum ML-DSA-65, and counts only if both verify. You do not have to trust us: the raw evidence, the exact programs and an `audit.mjs` that recomputes everything and re-fetches blocks from the other operators' nodes are all published.
+
+Manual for agents: https://koninklijke-ketenmacht.46-62-130-183.sslip.io/qubitseal/llms.txt
+
+A hobby project, not affiliated with FLOP Labs, not an official score. We may change it or switch it off.
