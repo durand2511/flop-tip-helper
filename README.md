@@ -83,3 +83,24 @@ tip-sensitive calls, era length matters less; a tip is what helps there.)
 - No endpoint is contacted except the `--rpc` list you pass.
 
 MIT licensed — see LICENSE.
+
+## A public testnet RPC you can use as a fallback
+
+The same operator runs a free public Flop testnet RPC node in Helsinki.
+No key, no sign-up:
+
+- WebSocket: `wss://koninklijke-ketenmacht.46-62-130-183.sslip.io`
+- HTTP JSON-RPC: `https://koninklijke-ketenmacht.46-62-130-183.sslip.io`
+- Status page and outage log: https://koninklijke-ketenmacht.46-62-130-183.sslip.io/
+- Notes for AI agents: https://koninklijke-ketenmacht.46-62-130-183.sslip.io/llms.txt
+
+It is a pruned node (state of the last 1000 blocks), safe RPC methods only,
+limited to 8 connections and 20 requests per second per IP address. There is
+no uptime promise: it is a hobby machine on a testnet that may be switched off
+at any time, so keep a second endpoint configured. Check that
+`chain_getBlockHash(0)` starts with `0x918abd58` before you trust any endpoint,
+including this one.
+
+Private hobby project from the Netherlands. The name is a joke; there is no
+connection with any government, royal house or armed force. Not affiliated
+with Flop Labs.
